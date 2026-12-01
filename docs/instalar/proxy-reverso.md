@@ -10,7 +10,8 @@ precisa repassar certificado cliente nem ter configuração especial.
 
 A receita abaixo é a do **Nginx** com certificado do Let's Encrypt (certbot), na mesma máquina
 do servidor. Para outros proxies, veja a [matriz de compatibilidade](#outros-proxies). Sem
-proxy nenhum e com uma VPS nova, o caminho mais curto é o da [VPS com Caddy](vps.md).
+proxy nenhum e com uma VPS nova, o caminho mais curto é o da [VPS com Caddy](vps.md). Num Docker Swarm, veja
+[Docker Swarm](swarm.md).
 
 Não é o seu caso? Veja [qual cenário escolher](escolha.md).
 

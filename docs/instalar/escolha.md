@@ -41,6 +41,10 @@ ou, se já tiver um certificado para o domínio, um [proxy reverso](proxy-revers
 passthrough, explicado em [proxy-reverso.md](proxy-reverso.md#outros-proxies): o servidor fica
 como na rede local, e o proxy só encaminha.
 
+**Uso Docker Swarm.** O cenário é o do proxy reverso, com outro arquivo
+(`compose.swarm.yml`) e um roteiro próprio: [Docker Swarm](swarm.md). No Swarm, o
+`docker compose` e os arquivos acima não servem como estão.
+
 **Dá para trocar de cenário depois?** Dá: os três compartilham os mesmos dados (volumes do
 compose `invenire-servidor`). Pare o atual (`docker compose down`, **sem** `-v`), mude o
 `COMPOSE_FILE` e suba de novo. Os agentes já cadastrados precisam ser apontados para o endereço

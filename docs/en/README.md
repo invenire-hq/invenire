@@ -13,6 +13,7 @@ are, with a translation where it helps.
 - [Local network](install/local-network.md): no domain, port 8443, agents with a pin
 - [VPS](install/vps.md): domain, Caddy and automatic Let's Encrypt
 - [Reverse proxy](install/reverse-proxy.md): Nginx (complete recipe) and the matrix of other proxies
+- [Docker Swarm](install/swarm.md): behind a proxy running on Swarm, through the overlay network
 
 ## Using and maintaining
 

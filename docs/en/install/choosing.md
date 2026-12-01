@@ -42,6 +42,10 @@ if you already have a certificate for the domain, a [reverse proxy](reverse-prox
 passthrough mode, explained in [reverse-proxy.md](reverse-proxy.md#other-proxies): the server
 stays as on the local network, and the proxy only forwards.
 
+**I use Docker Swarm.** The scenario is the reverse proxy one, with another file
+(`compose.swarm.yml`) and its own guide: [Docker Swarm](swarm.md). On Swarm, `docker compose`
+and the files above do not work as they are.
+
 **Can I switch scenarios later?** Yes: all three share the same data (the volumes of the
 `invenire-servidor` compose project). Stop the current one (`docker compose down`, **without**
 `-v`), change `COMPOSE_FILE` and start again. Agents already enrolled need to be pointed to the

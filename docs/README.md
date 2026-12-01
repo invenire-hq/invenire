@@ -13,6 +13,7 @@ simples existem só em português.
 - [Rede local](instalar/rede-local.md): sem domínio, porta 8443, agentes com pin
 - [VPS](instalar/vps.md): domínio, Caddy e Let's Encrypt automático
 - [Proxy reverso](instalar/proxy-reverso.md): Nginx (receita completa) e a matriz de outros proxies
+- [Docker Swarm](instalar/swarm.md): atrás de um proxy que roda no Swarm, pela rede overlay
 
 ## Usar e manter
 

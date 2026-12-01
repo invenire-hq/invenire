@@ -26,7 +26,7 @@ docker compose exec -T postgres pg_restore -U invenire -d invenire --clean --if-
 docker compose create server >/dev/null
 abs=$(cd "$src/data" && pwd -W 2>/dev/null || pwd)
 MSYS_NO_PATHCONV=1 docker run --rm -v "${project}_data:/v" -v "$abs:/src:ro" alpine:3.20 sh -c \
-  'rm -rf /v/data && mkdir -p /v/data && cp -a /src/. /v/data/ && chown -R 65532:65532 /v && chmod 700 /v/data && chmod 600 /v/data/master.key /v/data/ca/ca.key'
+  'rm -rf /v/data && mkdir -p /v/data && cp -a /src/. /v/data/ && chown -R 65532:65532 /v && chmod 700 /v/data && find /v/data -name "*.key" -exec chmod 600 {} +'
 
 docker compose up -d --wait
 echo "restaurado; confira com: docker compose exec server invenire-server status --tenant <nome>"

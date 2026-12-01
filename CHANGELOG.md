@@ -10,6 +10,18 @@ mesmo número.
 
 ## [Não lançado]
 
+### Instalação
+
+- Docker Swarm: `compose.swarm.yml` (servidor sem porta publicada, atrás de um proxy na rede
+  overlay cifrada do stack), exemplo de Nginx em `nginx/invenire-swarm.conf` e roteiro em
+  `docs/instalar/swarm.md`. Testado num Swarm de um nó; vários nós, ainda não.
+- `backup.sh` funciona também no Swarm, com `INVENIRE_STACK=<nome do stack>`.
+
+### Corrigido
+
+- `restaurar.sh` parava ao copiar os dados do servidor nos cenários de proxy reverso e VPS: não
+  há `data/ca/` sem a CA da instalação, e o `chmod` dela falhava.
+
 ## [0.1.0]
 
 Primeira versão pública.

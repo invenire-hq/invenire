@@ -1,0 +1,112 @@
+# invenire-server num Docker Swarm, atrás de um proxy reverso que termina o
+# TLS (Nginx, Traefik…) e roda como serviço do Swarm. O servidor fala HTTP
+# puro e não publica porta nenhuma: o proxy o alcança pela rede overlay
+# "proxy" deste stack, cifrada, e só dela o servidor aceita X-Forwarded-*.
+# Roteiro: docs/instalar/swarm.md; exemplo de Nginx em nginx/invenire-swarm.conf.
+#
+# O "docker stack deploy" não lê o .env nem aceita build, restart ou
+# depends_on; por isso este arquivo é separado do compose.proxy.yml.
+#
+#   docker node update --label-add invenire.dados=true <nó>   # onde ficam os volumes
+#   set -a; . ./.env; set +a
+#   docker stack deploy -c compose.swarm.yml invenire
+#   docker service logs invenire_server 2>&1 | grep "primeira configuração"
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: invenire
+      # Sem hífen na mensagem do ":?": o docker stack deploy o toma pelo
+      # ":-" e usa o resto da mensagem como senha.
+      POSTGRES_PASSWORD: ${INVENIRE_PG_PASSWORD:?carregue o .env antes do deploy}
+      POSTGRES_DB: invenire
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - interno
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U invenire -d invenire"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    deploy:
+      replicas: 1
+      # Volume local: o banco fica no nó marcado. Em outro nó, subiria vazio.
+      placement:
+        constraints:
+          - node.labels.invenire.dados == true
+      restart_policy:
+        condition: any
+        delay: 5s
+
+  server:
+    # Fixe a versão (INVENIRE_VERSION=0.1.0): o Swarm não monta a imagem
+    # daqui, e "latest" troca de versão a cada atualização do serviço.
+    image: ${INVENIRE_IMAGE:-ghcr.io/invenire-hq/invenire-server}:${INVENIRE_VERSION:-latest}
+    environment:
+      INVENIRE_DATABASE_URL: postgres://invenire:${INVENIRE_PG_PASSWORD}@postgres:5432/invenire?sslmode=disable
+      # Opcional: código da primeira configuração fixo, em vez do gerado.
+      INVENIRE_SETUP_CODE: ${INVENIRE_SETUP_CODE:-}
+    command:
+      - serve
+      - --behind-proxy
+      - --listen
+      - :8080
+      - --data
+      - data
+      # O proxy conecta pela rede "proxy" abaixo; o IP da tarefa dele muda a
+      # cada reinício, por isso vale a faixa inteira (fixa, no ipam).
+      - --trusted-proxies
+      - ${INVENIRE_TRUSTED_PROXIES:-10.250.0.0/24}
+    volumes:
+      - data:/var/lib/invenire
+    networks:
+      - interno
+      - proxy
+    healthcheck:
+      test: ["CMD", "invenire-server", "health", "--url", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 6s
+      start_period: 20s
+    deploy:
+      # Uma réplica só: a CA e a chave-mestra ficam no volume "data", local
+      # do nó marcado.
+      replicas: 1
+      placement:
+        constraints:
+          - node.labels.invenire.dados == true
+      # Sem depends_on no Swarm: se subir antes do banco, sai e volta.
+      restart_policy:
+        condition: any
+        delay: 5s
+      update_config:
+        # Para o antigo antes de subir o novo: os dois no mesmo volume, não.
+        order: stop-first
+        failure_action: rollback
+
+networks:
+  # Banco e servidor. Os dois ficam no mesmo nó, então nada disto passa
+  # entre máquinas; internal: o banco não sai para fora.
+  interno:
+    driver: overlay
+    internal: true
+  # Proxy e servidor. O proxy pode estar em outro nó, e por aqui passa HTTP
+  # puro: a rede é cifrada (IPsec; o protocolo ESP, 50, precisa passar entre
+  # os nós). attachable deixa um contêiner fora do Swarm (docker run,
+  # docker compose) entrar nela. Faixa fixa para --trusted-proxies, dentro
+  # de 10.0.0.0/8, onde o Swarm já põe as overlays: em 172.17-31.x ela pode
+  # colidir com a docker_gwbridge e o servidor não sobe ("Pool overlaps").
+  # Se colidir com a sua rede, mude aqui e em INVENIRE_TRUSTED_PROXIES.
+  proxy:
+    driver: overlay
+    attachable: true
+    driver_opts:
+      encrypted: "true"
+    ipam:
+      config:
+        - subnet: 10.250.0.0/24
+
+volumes:
+  pgdata:
+  data:

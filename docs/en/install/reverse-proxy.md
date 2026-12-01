@@ -10,7 +10,8 @@ forward a client certificate or have any special configuration.
 
 The recipe below is for **Nginx** with a Let's Encrypt certificate (certbot), on the same machine
 as the server. For other proxies, see the [compatibility matrix](#other-proxies). With no proxy
-at all and a fresh VPS, the shortest path is the [VPS with Caddy](vps.md).
+at all and a fresh VPS, the shortest path is the [VPS with Caddy](vps.md). On Docker Swarm, see
+[Docker Swarm](swarm.md).
 
 Not your case? See [which scenario to choose](choosing.md).
 
